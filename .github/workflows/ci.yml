@@ -34,7 +34,7 @@ on:
       backend_test_cmd:
         type: string
         default: "vendor/bin/pest --testsuite=Unit --parallel"
-      backend_extensions:
+      php_extensions:
         type: string
         default: "pdo_sqlite, sqlite3, mbstring, intl, bcmath"
 
