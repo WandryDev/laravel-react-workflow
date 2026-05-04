@@ -1,0 +1,33 @@
+name: Release · sync major tag
+
+on:
+    push:
+        tags:
+            - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+    contents: write
+
+jobs:
+    sync-major-tag:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Compute major tag
+              id: major
+              run: |
+                  full="${GITHUB_REF_NAME}"      # v1.2.3
+                  major="${full%%.*}"            # v1
+                  echo "tag=${major}" >> "$GITHUB_OUTPUT"
+
+            - name: Move major tag to current commit
+              env:
+                  MAJOR_TAG: ${{ steps.major.outputs.tag }}
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git tag -f "$MAJOR_TAG" "$GITHUB_SHA"
+                  git push --force origin "refs/tags/$MAJOR_TAG"
