@@ -33,7 +33,14 @@ on:
         default: "bun run test:ci"
       backend_test_cmd:
         type: string
-        default: "vendor/bin/pest"
+        default: "./vendor/bin/pest"
+      backend_lint_cmd:
+        type: string
+        default: "./vendor/bin/phpstan analyse --memory-limit=2G --no-progress"
+
+      backend_format_cmd:
+        type: string
+        default: "./vendor/bin/pint --test"
       php_extensions:
         type: string
         default: "pdo_sqlite, sqlite3, mbstring, intl, bcmath"
@@ -100,8 +107,8 @@ jobs:
             phpstan-${{ runner.os }}-${{ github.ref }}-
             phpstan-${{ runner.os }}-
       - run: composer install --prefer-dist --no-progress --no-interaction
-      - run: vendor/bin/pint --test
-      - run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+      - run: ${{ inputs.backend_format_cmd }}
+      - run: ${{ inputs.backend_lint_cmd }}
 
   backend-test:
     if: ${{ inputs.backend_test }}
